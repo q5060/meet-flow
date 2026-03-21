@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Plus, Users, Calendar, User, CalendarCheck } from "lucide-react";
+import { Plus, Users, Calendar, User, CalendarCheck, Trash2, RotateCcw } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -268,6 +268,22 @@ export default function MeetFlow() {
     setOpen(false);
   }
 
+  function deleteMember(id: string) {
+    if (id === "me") return;
+    setMembers((prev) => prev.filter((m) => m.id !== id));
+    if (viewId === id) {
+      setViewId("me");
+    }
+  }
+
+  function clearMySchedule() {
+    setMembers((prev) =>
+      prev.map((m) =>
+        m.id === "me" ? { ...m, availability: [] } : m
+      )
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* ── Header ── */}
@@ -356,10 +372,19 @@ export default function MeetFlow() {
                         {m.availability.length} 個空閒時段
                       </p>
                     </div>
-                    {m.id === "me" && (
+                    {m.id === "me" ? (
                       <Badge variant="outline" className="text-xs shrink-0">
                         你
                       </Badge>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        onClick={() => deleteMember(m.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     )}
                   </CardContent>
                 </Card>
@@ -369,11 +394,22 @@ export default function MeetFlow() {
 
           {/* ── Tab 2: My Schedule ── */}
           <TabsContent value="my-schedule">
-            <div className="mb-5">
-              <h2 className="text-base font-semibold">我的時間表</h2>
-              <p className="text-sm text-muted-foreground mt-0.5">
-                點擊或拖曳選取矩形範圍來批次切換空閒時段
-              </p>
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-base font-semibold">我的時間表</h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  點擊或拖曳選取矩形範圍來批次切換空閒時段
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-muted-foreground"
+                onClick={clearMySchedule}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                清除全部
+              </Button>
             </div>
             <Card>
               <CardContent className="pt-6">
